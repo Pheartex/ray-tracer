@@ -1,0 +1,12 @@
+# Derleme çıktıları
+build/
+*.exe
+*.o
+
+# DİKKAT: *.obj bilerek burada yok. MSVC'de derleme çıktısı uzantısı olsa da
+# bu projede Wavefront modelleri .obj uzantılı ve depoda durmalı.
+
+# Ham render'lar büyük ve yeniden üretilebilir; depoya gorseller/*.png girer.
+*.bmp
+
+__pycache__/

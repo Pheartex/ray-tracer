@@ -1,0 +1,6 @@
+# Satır sonları bilgisayarın git ayarına kalmasın: cmd.exe, Windows satır sonu olmayan
+# bir .bat dosyasında etiketleri bulamayabilir.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.webp binary
