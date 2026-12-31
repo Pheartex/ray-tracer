@@ -1,253 +1,186 @@
-<!DOCTYPE html>
-<html lang="tr" data-sahne="sarnic">
+<!doctype html>
+<html lang="tr">
 <head>
 <meta charset="utf-8">
 <title>Işın izleyici</title>
-<meta name="claude:search" content="C17 ile sıfırdan yazılmış bir ışın izleyicinin tanıtım sayfası. Sarnıç, domino ve Kapadokya sahneleri arasında geçilir, 1 ve 256 örnekli görüntüler kaydırılarak karşılaştırılır. Büyük render'lar, aşama görselleri ve ölçümler var. Ray tracer, path tracing portfolyo sitesi.">
-<meta name="description" content="C17 ile sıfırdan yazılmış bir ışın izleyici ve onunla çizilen üç sahne.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="C17 ile sıfırdan yazılmış bir ışın izleyici. Programın kendi sahnelerinin içinde gezin, ışın atın, görüntünün kumdan oluşmasını izleyin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c100f">
+<meta property="og:title" content="Işın izleyici">
+<meta property="og:description" content="C17 ile sıfırdan yazılmış bir ışın izleyicinin sahnelerinde gezinti.">
+<meta property="og:image" content="img/sarnic-960.webp">
 <link rel="icon" href="img/domino-320.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
-<style>
-/* Sayfa, seçili sahnenin rengini alıyor: sarnıçta akşam göğü, dominoda masa,
-   Kapadokya'da toprak. */
-:root{color-scheme:dark;--ink:#fff;--soft:#ece6e6;--bg:#4b4565;--deep:#37324c;--vurgu:#ffb98c}
-:root[data-sahne=domino]{--bg:#3b4054;--deep:#2b2f3f;--vurgu:#ff9d75}
-:root[data-sahne=kapadokya]{--bg:#70463a;--deep:#54332b;--vurgu:#ffd06b}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Familjen Grotesk",system-ui,"Segoe UI",sans-serif;overflow-x:clip;transition:background-color .5s}
-h1,h2,h3,p,figure,ul,dl,dd{margin:0;padding:0}
-h2{font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
-a{color:inherit}
-img{display:block;max-width:100%;height:auto}
-:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
-.band,header,footer{padding-inline:max(5vw,16px,(100% - 1240px)/2)}
-.band{padding-block:clamp(40px,6vw,88px)}
-
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;background:var(--deep);padding-block:4px;transition:background-color .5s}
-header h1{font-size:20px;font-weight:700}
-nav{display:flex;gap:20px}
-nav a,footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-nav a:hover{text-decoration:underline;text-underline-offset:5px}
-
-.sahne{display:grid;grid-template-rows:minmax(0,1fr);height:min(56.25vw,100svh - 235px);min-height:210px;position:relative}
-.sahne a{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
-.sahne a.acik{opacity:1;visibility:visible}
-.sahne img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
-.sahne::after{content:"";position:absolute;inset:60% 0 -1px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
-.sahne :focus-visible{outline-offset:-6px}
-
-.anlat{position:relative;margin-top:-88px;padding-top:0}
-.anlat .ic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:24px 56px;align-items:end}
-.anlat h2{font-size:clamp(40px,6.4vw,76px);margin-bottom:10px;text-shadow:0 1px 18px var(--bg)}
-.anlat p{max-width:60ch}
-.sec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none}
-.sec a{display:block;text-decoration:none;font-weight:600;line-height:1.3}
-.sec img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:6px;box-shadow:0 0 0 1px #fff5}
-.sec a:hover img{box-shadow:0 0 0 2px #fff}
-.sec a[aria-current] img{box-shadow:0 0 0 4px var(--vurgu)}
-.bilgi{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px clamp(24px,4vw,56px);margin-top:20px}
-.bilgi dt{font-size:15px;color:var(--soft)}
-.bilgi dd{font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.15;color:var(--vurgu);white-space:nowrap}
-
-.gurultu{background:var(--deep);transition:background-color .5s}
-.gurultu .ic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:28px 56px;align-items:center}
-.gurultu p{margin-top:16px;max-width:52ch}
-.kiyas{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;--x:50%}
-.kiyas img{position:absolute;inset:0;width:100%;height:100%}
-.kiyas img+img{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
-.kiyas i{position:absolute;inset:0 auto 0 var(--x);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
-.kiyas i::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M17 14l-8 8 8 8M27 14l8 8-8 8' fill='none' stroke='%23222' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.kiyas input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;-webkit-appearance:none;appearance:none;cursor:ew-resize;touch-action:pan-y}
-.kiyas input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px}
-.kiyas input::-moz-range-thumb{width:44px;height:44px;border:0}
-.kiyas:focus-within{outline:3px solid var(--vurgu);outline-offset:3px}
-.kiyas span{position:absolute;bottom:12px;left:12px;background:#000b;padding:4px 10px;border-radius:4px;font-weight:600;font-size:15px;pointer-events:none}
-.kiyas span+span{left:auto;right:12px}
-
-.asama ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;list-style:none;margin-top:32px}
-.asama img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:10px}
-.asama li{font-size:16px;line-height:1.4}
-.asama b{color:var(--vurgu);margin-right:4px}
-.asama .not{margin-top:28px;color:var(--soft)}
-
-.olcum{background:var(--deep);transition:background-color .5s}
-.olcum dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px clamp(20px,3vw,40px);margin-top:32px}
-.olcum dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
-.olcum dd{font-size:clamp(31px,5vw,64px);white-space:nowrap;font-weight:700;line-height:1;color:var(--vurgu);margin-bottom:10px}
-.olcum dt{font-size:16px;line-height:1.45}
-
-footer{padding-block:28px;color:var(--soft)}
-footer .ic{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px}
-
-@media(max-width:980px){
- .anlat .ic,.gurultu .ic{grid-template-columns:minmax(0,1fr)}
- .olcum dl{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:700px){
- .anlat{margin-top:-28px}
- .asama ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
- .asama li{font-size:15px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
-</style>
+<script>
+  /* Dosya çift tıklanarak açılırsa tarayıcı modülleri yüklemez; sayfa resimlerle yine okunuyor. */
+  if (location.protocol === 'file:') document.documentElement.classList.add('yalin', 'dosya')
+</script>
+  <script type="module" crossorigin src="./assets/index-38ao0qJg.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-ySPFu91-.css">
 </head>
 <body>
+<a class="atla" href="#sonuc">3B gezintiyi atla</a>
+<canvas id="tuval" aria-hidden="true"></canvas>
+<div id="golgelik" aria-hidden="true"></div>
+
 <header id="bas">
-  <h1>Işın izleyici</h1>
-  <nav aria-label="Bölümler"><a href="#gurultu">Gürültü</a><a href="#asamalar">Aşamalar</a><a href="#olcumler">Ölçümler</a></nav>
+  <a href="#giris">Işın izleyici</a>
+  <nav aria-label="Bölümler"><a href="#yol">Işın at</a><a href="#kum">Canlı çizim</a><a href="#sonuc">Görüntüler</a><a href="#olcumler">Ölçümler</a></nav>
 </header>
 
 <main>
-<div class="sahne">
-  <a class="acik" data-sahne="sarnic" href="img/sarnic.webp"><img src="img/sarnic.webp" srcset="img/sarnic-960.webp 960w, img/sarnic.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Gün batımında su içinde kemerli sütunlar, ortada cam küre. Tam boy görüntüyü aç"></a>
-  <a data-sahne="domino" href="img/domino.webp"><img data-src="img/domino.webp" data-srcset="img/domino-960.webp 960w, img/domino.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Ayna küreyi saran, devrilirken donmuş renkli domino sarmalı. Tam boy görüntüyü aç"></a>
-  <a data-sahne="kapadokya" href="img/kapadokya.webp"><img data-src="img/kapadokya.webp" data-srcset="img/kapadokya-960.webp 960w, img/kapadokya.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Göl kıyısında peri bacaları ve renkli sıcak hava balonları. Tam boy görüntüyü aç"></a>
-</div>
-
-<section class="band anlat" aria-label="Sahneler">
-  <div class="ic">
-    <div aria-live="polite">
-      <article data-sahne="sarnic">
-        <h2>Sarnıç</h2>
-        <p>56 sütun, iki renkli taş kemerler ve bunları baş aşağı gösteren bir cam küre. Su aslında dümdüz; dalga, yansıyan ışınların yönü hafifçe değiştirilerek veriliyor.</p>
-        <dl class="bilgi"><div><dt>Üçgen</dt><dd>579.328</dd></div><div><dt>Çizim süresi</dt><dd>7 dk 11 sn</dd></div></dl>
-      </article>
-      <article data-sahne="domino" hidden>
-        <h2>Domino</h2>
-        <p>280 taşın 78'i devrilmiş; her birinin eğimi, sonrakine değdiği açı bulunarak hesaplandı. Üstlerindeki renk geçişleri komşu taştan seken ışık.</p>
-        <dl class="bilgi"><div><dt>Üçgen</dt><dd>3.360</dd></div><div><dt>Çizim süresi</dt><dd>8 dk</dd></div></dl>
-      </article>
-      <article data-sahne="kapadokya" hidden>
-        <h2>Kapadokya</h2>
-        <p>Göl kıyısında peri bacaları ve sekiz balon. Hiçbir model dosyası yok: arazi ve kayalar gürültü fonksiyonundan, balonlar formülden üretiliyor.</p>
-        <dl class="bilgi"><div><dt>Üçgen</dt><dd>931.168</dd></div><div><dt>Çizim süresi</dt><dd>8 dk 4 sn</dd></div></dl>
-      </article>
-    </div>
-    <ul class="sec">
-      <li><a href="#sarnic" aria-current="true"><img src="img/sarnic-320.webp" width="320" height="180" alt="">Sarnıç</a></li>
-      <li><a href="#domino"><img src="img/domino-320.webp" width="320" height="180" alt="">Domino</a></li>
-      <li><a href="#kapadokya"><img src="img/kapadokya-320.webp" width="320" height="180" alt="">Kapadokya</a></li>
-    </ul>
+<section class="durak" id="giris" data-s="0" style="--boy:230">
+  <div class="yazi">
+    <h1>Işın<br>izleyici</h1>
+    <p class="canli">Az önce gözünüzden 150.000 ışın çıktı ve her biri çarptığı yere rengini bıraktı. Bu sarnıç öyle göründü.</p>
+    <p class="durgun">C diliyle sıfırdan yazılmış bir ışın izleyici ve çizdiği üç sahne. Bu tarayıcıda 3B gezinti açılamadı; yazılar ve görüntüler burada.</p>
+    <p class="ipucu" id="durum" aria-live="polite">Işınlar yolda</p>
+    <img class="yedek" src="img/sarnic-960.webp" width="960" height="540" alt="Gün batımında su içinde kemerli sütunlar, ortada cam küre">
   </div>
 </section>
 
-<section class="band gurultu" id="gurultu">
-  <div class="ic">
+<section class="durak" id="goz" data-s="1" style="--boy:270">
+  <div class="yazi">
+    <h2>Işık tersten izlenir</h2>
+    <p>Güneşten çıkan ışınların neredeyse hiçbiri göze ulaşmaz. Program bu yüzden gözden başlar ve her pikselden sahneye ışın yollar.</p>
+    <p class="canli">Sütunların arkası boş, çünkü gözden çıkan hiçbir ışın oraya düşmedi.</p>
+  </div>
+</section>
+
+<section class="durak" id="yol" data-s="2" style="--boy:300">
+  <div class="yazi">
+    <h2>Her çarpma yeni bir yol</h2>
+    <p>Taşa değen ışın rastgele bir yöne saçılır, sudan seker, camdan geçerken kırılır. <span class="canli">Çizgiler, programın bu sahnede izlediği 569 gerçek yol.</span></p>
+    <p class="eylem"><span class="fareli">Tıklayın</span><span class="dokunmatik">Dokunun</span>, ışınınızı atın.</p>
+    <p class="sonuc-isin" id="isin-sonuc" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="durak" id="sekme" data-s="3" style="--boy:330">
+  <div class="yazi">
+    <h2>Gölgeyi seken ışık doldurur</h2>
+    <div class="basamak" id="sekmeler">
+      <p><b>0</b><span>Yalnızca güneşin doğrudan değdiği yerler. Cam küre bile kara, ışığın %40,8'i kayıp.</span></p>
+      <p><b>1</b><span>Gökyüzü ve bir kez seken ışık geldi. Kayıp %6,5.</span></p>
+      <p><b>8</b><span>Taştan taşa seken ışık da burada. Kayıp %0,02.</span></p>
+    </div>
+    <p class="not">Sekme sınırı ve ışık kaybı; programın deneme sahnesinde ölçüldü.</p>
+  </div>
+</section>
+
+<section class="durak" id="cam" data-s="4" style="--boy:260">
+  <div class="yazi">
+    <h2>Camın içinden geçin</h2>
+    <p>Işın cama girerken ve çıkarken kırılır; küre sarnıcı bu yüzden baş aşağı gösterir. Ne kadarının yansıyacağını geliş açısı belirler.</p>
+  </div>
+</section>
+
+<section class="durak" id="kum" data-s="5" style="--boy:330">
+  <div class="yazi">
+    <h2><span class="canli">Şimdi sizin ekran kartınız çiziyor</span><span class="durgun">Tek örnek kum gibi görünür</span></h2>
+    <p class="sayac"><b id="ornek">1</b> <span>örnek, piksel başına</span></p>
+    <p><span class="canli">Programın yöntemi burada canlı çalışıyor.</span> Her ışın rastgele bir yol seçtiği için tek örnek kum gibi görünür. Dört kat örnek, kumu yarıya indirir.</p>
+    <img class="yedek" data-src="img/domino-960.webp" width="960" height="540" alt="Ayna küreyi saran, devrilirken donmuş renkli domino sarmalı">
+  </div>
+</section>
+
+<section class="durak" id="devir" data-s="6" style="--boy:330">
+  <div class="yazi">
+    <h2>Kıpırdarsa kum, durursa görüntü</h2>
+    <p>280 taşın her birinin eğimi, sonrakine değdiği açıdan hesaplanıyor. Sağa sola sürükleyin, güneş dönsün.</p>
+    <p class="eylem"><button type="button" id="devir-dugme">Hepsini devir</button></p>
+  </div>
+</section>
+
+<section class="durak" id="ayna" data-s="7" style="--boy:330">
+  <div class="yazi">
+    <h2>Ayna, başka bir yere açılıyor</h2>
+  </div>
+</section>
+
+<section class="durak" id="kutu" data-s="8" style="--boy:400">
+  <div class="yazi">
+    <h2>931.168 üçgen, birkaç kutu</h2>
+    <p>Üçgenler iç içe kutulara ayrılıyor. Işın bir kutuya değmiyorsa içindeki üçgenlerin hiçbirine bakılmıyor.</p>
+    <p class="sayac"><b id="kutu-sayi">1</b> <span id="kutu-yazi">kutu</span></p>
+    <img class="yedek" data-src="img/kapadokya-960.webp" width="960" height="540" alt="Göl kıyısında peri bacaları ve renkli sıcak hava balonları">
+  </div>
+</section>
+
+<section class="durak" id="ucus" data-s="10" style="--boy:380" data-son="12">
+  <div class="yazi">
+    <h2>Hiç model dosyası yok</h2>
+    <p>Arazi, peri bacaları ve sekiz balon formüllerden çıkıyor. Gölgelerdeki yumuşak ışığı da program bu sahne için tek tek hesapladı.</p>
+  </div>
+</section>
+
+<div class="zemin">
+<section class="band" id="sonuc">
+  <h2>Üç görüntü</h2>
+  <p class="giris">1920x1080, piksel başına 256 örnek. Her biri dört iş parçacığıyla sekiz dakika kadar sürdü.</p>
+  <ul class="galeri">
+    <li><a href="img/sarnic.webp"><img src="img/sarnic-960.webp" srcset="img/sarnic-960.webp 960w, img/sarnic.webp 1920w" sizes="(max-width:800px) 92vw, 1240px" width="1920" height="1080" loading="lazy" alt="Gün batımında su içinde kemerli sütunlar, ortada cam küre. Tam boy görüntüyü aç"></a><p><b>Sarnıç</b> 56 sütun, 579.328 üçgen, 7 dk 11 sn. Su aslında dümdüz; dalga, yansıyan ışınların yönü değiştirilerek veriliyor.</p></li>
+    <li><a href="img/domino.webp"><img src="img/domino-960.webp" width="960" height="540" loading="lazy" alt="Ayna küreyi saran, devrilirken donmuş renkli domino sarmalı. Tam boy görüntüyü aç"></a><p><b>Domino</b> 280 taş, 3.360 üçgen, 8 dk. Taşların üstündeki renk geçişleri komşu taştan seken ışık.</p></li>
+    <li><a href="img/kapadokya.webp"><img src="img/kapadokya-960.webp" width="960" height="540" loading="lazy" alt="Göl kıyısında peri bacaları ve renkli sıcak hava balonları. Tam boy görüntüyü aç"></a><p><b>Kapadokya</b> 14 baca, 8 balon, 931.168 üçgen, 8 dk 4 sn.</p></li>
+  </ul>
+</section>
+
+<section class="band koyu" id="gurultu">
+  <div class="ikili">
     <div>
-      <h2>Kumdan görüntüye</h2>
-      <p>Her ışın sahnede rastgele bir yol izler. Piksel başına tek ışın atılınca sonuç kum gibi olur; 256 ışının ortalaması ise pürüzsüz.</p>
-      <p>Örnek sayısı dört katına çıktığında kum kabaca yarıya iner. Çizgiyi kaydırarak karşılaştırın.</p>
+      <h2>1 örnek, 256 örnek</h2>
+      <p>Çizgiyi kaydırın. İki yarı da programın kendi çıktısı; aralarındaki tek fark piksel başına atılan ışın sayısı.</p>
+      <div class="sec" role="group" aria-label="Sahne"><button type="button" aria-pressed="true" data-ad="sarnic">Sarnıç</button><button type="button" aria-pressed="false" data-ad="domino">Domino</button><button type="button" aria-pressed="false" data-ad="kapadokya">Kapadokya</button></div>
     </div>
     <figure class="kiyas" id="kiyas">
-      <img src="img/sarnic-256.webp" width="960" height="540" alt="Sahneden bir kesit, piksel başına 256 örnek">
-      <img src="img/sarnic-1.webp" width="960" height="540" alt="Aynı kesit, piksel başına 1 örnek">
-      <i></i><span>1 örnek</span><span>256 örnek</span>
+      <img src="img/sarnic-256.webp" width="960" height="540" loading="lazy" alt="Sahneden bir kesit, piksel başına 256 örnek">
+      <img src="img/sarnic-1.webp" width="960" height="540" loading="lazy" alt="Aynı kesit, piksel başına 1 örnek">
+      <i></i>
       <input type="range" id="ayrim" min="0" max="100" step="0.5" value="50" aria-label="1 ve 256 örnekli görüntü arasındaki ayrım çizgisi">
     </figure>
   </div>
 </section>
 
-<section class="band asama" id="asamalar">
-  <div class="ic">
-    <h2>Aşama aşama</h2>
-    <ul id="liste"></ul>
-    <p class="not">1. aşama vektör işlemleri ve testleri olduğu için görüntüsü yok. 13. aşama yukarıdaki üç sahne.</p>
-  </div>
+<section class="band" id="olcumler">
+  <h2>Kutu ağacının kazancı</h2>
+  <p class="giris">160x90 görüntü, piksel başına 1 örnek, tek iş parçacığı. Ağaç varken ve yokken çıkan görüntüler arasında tek bir farklı piksel yok.</p>
+  <ol class="cubuklar">
+    <li style="--o:.0057"><span>240 üçgen</span><i></i><b>18 kat</b></li>
+    <li style="--o:.0218"><span>960</span><i></i><b>69 kat</b></li>
+    <li style="--o:.0836"><span>3.840</span><i></i><b>264 kat</b></li>
+    <li style="--o:.298"><span>15.360</span><i></i><b>941 kat</b></li>
+    <li style="--o:1"><span>61.440</span><i></i><b>3.159 kat</b></li>
+  </ol>
+  <dl class="rakamlar">
+    <div><dt>kat hız, dört iş parçacığıyla. Yedi ölçümün ortancası.</dt><dd>3,46</dd></div>
+    <div><dt>otomatik kontrol, 21 test programında. Hepsi geçiyor.</dt><dd>3.390</dd></div>
+    <div><dt>kez rastgele bir anda durduruldu. Kaldığı yerden sürdü ve bayt bayt aynı görüntüyü verdi.</dt><dd>25</dd></div>
+  </dl>
 </section>
 
-<section class="band olcum" id="olcumler">
-  <div class="ic">
-    <h2>Ölçülen sonuçlar</h2>
-    <dl>
-      <div><dt>61.440 üçgenli modelde kutu ağacının (BVH) kazandırdığı hız. Hiçbir piksel değişmiyor.</dt><dd>3.159 kat</dd></div>
-      <div><dt>4 iş parçacığının kazandırdığı hız; yedi ölçümün ortancası.</dt><dd>3,46 kat</dd></div>
-      <div><dt>otomatik kontrol, 21 test programında. Hepsi geçiyor.</dt><dd>3.390</dd></div>
-      <div><dt>kez render rastgele bir anda durduruldu. Kaldığı yerden sürdü ve bayt bayt aynı görüntüyü verdi.</dt><dd>25</dd></div>
-    </dl>
-  </div>
+<section class="band" id="asamalar">
+  <h2>Boş dosyadan sarnıca</h2>
+  <p class="giris">Her aşama bir öncekinin üstüne kuruldu; son aşama yukarıdaki üç görüntü.</p>
+  <ol class="serit" tabindex="0" aria-label="Aşamalar, yana kaydırılabilir">
+    <li><img src="img/asama-00.webp" width="320" height="180" alt="" loading="lazy"><p>BMP yazıcı: ilk görüntü dosyası</p></li>
+    <li><img src="img/asama-02.webp" width="320" height="180" alt="" loading="lazy"><p>Kamera ve gökyüzü geçişi</p></li>
+    <li><img src="img/asama-03.webp" width="320" height="180" alt="" loading="lazy"><p>Küre kesişimi</p></li>
+    <li><img src="img/asama-04.webp" width="320" height="180" alt="" loading="lazy"><p>Işık, sonsuz düzlem, damalı zemin</p></li>
+    <li><img src="img/asama-05.webp" width="320" height="180" alt="" loading="lazy"><p>Gölge ışını</p></li>
+    <li><img src="img/asama-06.webp" width="320" height="180" alt="" loading="lazy"><p>Kenar yumuşatma ve doğru parlaklık</p></li>
+    <li><img src="img/asama-07.webp" width="320" height="180" alt="" loading="lazy"><p>Yansıma</p></li>
+    <li><img src="img/asama-08.webp" width="320" height="180" alt="" loading="lazy"><p>Cam: kırılma ve tam iç yansıma</p></li>
+    <li><img src="img/asama-09.webp" width="320" height="180" alt="" loading="lazy"><p>Path tracing: seken ışık</p></li>
+    <li><img src="img/asama-10.webp" width="320" height="180" alt="" loading="lazy"><p>Üçgen ve dosyadan okunan model</p></li>
+    <li><img src="img/asama-11.webp" width="320" height="180" alt="" loading="lazy"><p>Kutu ağacı ile 61.440 üçgen</p></li>
+    <li><img src="img/asama-12.webp" width="320" height="180" alt="" loading="lazy"><p>OpenMP: her renk bir iş parçacığı</p></li>
+  </ol>
 </section>
-</main>
 
-<footer>
-  <div class="ic">
-    <p>C17, standart kütüphane ve OpenMP. Üç sahne de 1920x1080, piksel başına 256 örnek.</p>
-    <a href="#bas">Başa dön</a>
-  </div>
+<footer class="band koyu">
+  <p>C17, standart kütüphane ve OpenMP. Başka kütüphane yok.</p>
+  <a href="#giris">Başa dön</a>
 </footer>
-
-<script>
-{
-  const kok = document.documentElement;
-  const sec = s => document.querySelectorAll(s);
-  const sahneler = ['sarnic', 'domino', 'kapadokya'];
-  const kiyas = document.getElementById('kiyas');
-  const ayrim = document.getElementById('ayrim');
-
-  const asamalar = [
-    [0, 'BMP yazıcı: ilk görüntü dosyası'],
-    [2, 'Kamera ve gökyüzü geçişi'],
-    [3, 'Küre kesişimi'],
-    [4, 'Işık, sonsuz düzlem ve damalı zemin'],
-    [5, 'Gölge ışını'],
-    [6, 'Kenar yumuşatma ve doğru parlaklık'],
-    [7, 'Yansıma'],
-    [8, 'Cam: kırılma ve tam iç yansıma'],
-    [9, 'Path tracing: seken ışık'],
-    [10, 'Üçgen ve dosyadan okunan model'],
-    [11, 'Kutu ağacı ile 61.440 üçgen'],
-    [12, 'OpenMP: her renk bir iş parçacığı'],
-  ];
-  document.getElementById('liste').innerHTML = asamalar.map(([no, ad]) =>
-    `<li><img src="img/asama-${String(no).padStart(2, '0')}.webp" width="320" height="180" alt="" loading="lazy"><b>${no}</b> ${ad}</li>`).join('');
-
-  /* Öteki iki büyük görüntü ancak gerektiğinde ya da sayfa yüklendikten sonra iniyor. */
-  const yukle = ad => {
-    const img = document.querySelector(`.sahne [data-sahne=${ad}] img`);
-    if (img.dataset.src) {
-      img.srcset = img.dataset.srcset;
-      img.src = img.dataset.src;
-      delete img.dataset.src;
-    }
-    return img;
-  };
-
-  let secili = 'sarnic';
-  const goster = async ad => {
-    secili = ad;
-    /* Görüntü hazır olmadan geçilirse yeni sahnenin yerinde boşluk görünürdü. */
-    await yukle(ad).decode().catch(() => {});
-    if (secili !== ad) return;
-    kok.dataset.sahne = ad;
-    for (const a of sec('.sahne a')) a.classList.toggle('acik', a.dataset.sahne === ad);
-    for (const a of sec('article')) a.hidden = a.dataset.sahne !== ad;
-    for (const a of sec('.sec a')) {
-      if (a.hash === '#' + ad) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    }
-    const [temiz, kumlu] = kiyas.querySelectorAll('img');
-    temiz.src = `img/${ad}-256.webp`;
-    kumlu.src = `img/${ad}-1.webp`;
-  };
-
-  /* Seçim adreste duruyor: bağlantı tek bir sahneyi açabilir, geri tuşu da çalışır.
-     #gurultu gibi bölüm adresleri sahneyi değiştirmez. */
-  const adresten = () => {
-    const ad = location.hash.slice(1) || 'sarnic';
-    if (sahneler.includes(ad) && ad !== secili) goster(ad);
-  };
-  addEventListener('hashchange', adresten);
-  adresten();
-  addEventListener('load', () => sahneler.forEach(yukle));
-
-  /* Tarayıcının 44 px'lik tutamağı uçlarda yarım genişlik içeride kalır; çizgi de öyle. */
-  const kaydir = () => kiyas.style.setProperty('--x', `calc(22px + (100% - 44px) * ${ayrim.value / 100})`);
-  ayrim.addEventListener('input', kaydir);
-  kaydir();
-}
-</script>
+</div>
+</main>
 </body>
 </html>

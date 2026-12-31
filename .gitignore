@@ -10,3 +10,5 @@ build/
 *.bmp
 
 __pycache__/
+node_modules/
+web/.cekim/

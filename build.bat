@@ -11,6 +11,7 @@ rem   build test       testleri derler ve calistirir
 rem   build olcum      BVH hiz olcumu, 40 sn kadar surer
 rem   build gurultu    path tracing gurultu ve sekme olcumu, 6 sn kadar surer
 rem   build hizlanma   1-4 is parcacigi hiz olcumu, 15 sn kadar surer
+rem   build veri       sitedeki 3B sahnelerin verisi, 2-3 dk; Python 3 ister
 rem   build temizle    build klasorunu siler
 rem
 rem Bu dosya bilerek ASCII: cmd.exe Turkce karakterleri kod sayfasina gore bozuyor.
@@ -89,9 +90,10 @@ if /i "%HEDEF%"=="hizlanma" (
 )
 
 if /i "%HEDEF%"=="final" goto final
+if /i "%HEDEF%"=="veri" goto veri
 if /i "%HEDEF%"=="test" goto test
 
-echo HATA: bilinmeyen hedef "%HEDEF%". Secenekler: ciz, final, debug, test, olcum, gurultu, hizlanma, temizle.
+echo HATA: bilinmeyen hedef "%HEDEF%". Secenekler: ciz, final, debug, test, olcum, gurultu, hizlanma, veri, temizle.
 exit /b 1
 
 :final
@@ -109,6 +111,19 @@ if not "!errorlevel!"=="3" exit /b !errorlevel!
 rem timeout komutu klavye bagli degilken calismiyor; ping 20 saniye bekletir.
 ping -n 21 127.0.0.1 >nul
 goto final_parca
+
+:veri
+rem site_verisi.c iki sahnenin kaynagini icine aliyor; ayni moduller bir daha baglanmasin.
+set "MODULLER=!MODULLER: src\sarnic.c=!"
+set "MODULLER=!MODULLER: src\kapadokya.c=!"
+"%CC%" %SURUM% -Isrc araclar\site_verisi.c %MODULLER% -o build\site_verisi.exe || exit /b 1
+rem Dort parca, aralarinda soguma molasi.
+for %%s in ("sarnic" "domino pano" "kapadokya pano" "kapadokya") do (
+    start "" /b /wait /low build\site_verisi.exe %%~s || exit /b 1
+    ping -n 21 127.0.0.1 >nul
+)
+python araclar\veri_sikistir.py
+exit /b !errorlevel!
 
 :test
 rem Moduller her test icin bastan degil, bir kez derleniyor; testler yalnizca baglaniyor.

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Işın izleyici</title>
+<meta name="description" content="C17 ile sıfırdan yazılmış bir ışın izleyici. Programın kendi sahnelerinin içinde gezin, ışın atın, görüntünün kumdan oluşmasını izleyin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c100f">
+<meta property="og:title" content="Işın izleyici">
+<meta property="og:description" content="C17 ile sıfırdan yazılmış bir ışın izleyicinin sahnelerinde gezinti.">
+<meta property="og:image" content="img/sarnic-960.webp">
+<link rel="icon" href="img/domino-320.webp">
+<script>
+  /* Dosya çift tıklanarak açılırsa tarayıcı modülleri yüklemez; sayfa resimlerle yine okunuyor. */
+  if (location.protocol === 'file:') document.documentElement.classList.add('yalin', 'dosya')
+</script>
+<link rel="stylesheet" href="/src/stil.css">
+</head>
+<body>
+<a class="atla" href="#sonuc">3B gezintiyi atla</a>
+<canvas id="tuval" aria-hidden="true"></canvas>
+<div id="golgelik" aria-hidden="true"></div>
+
+<header id="bas">
+  <a href="#giris">Işın izleyici</a>
+  <nav aria-label="Bölümler"><a href="#yol">Işın at</a><a href="#kum">Canlı çizim</a><a href="#sonuc">Görüntüler</a><a href="#olcumler">Ölçümler</a></nav>
+</header>
+
+<main>
+<section class="durak" id="giris" data-s="0" style="--boy:230">
+  <div class="yazi">
+    <h1>Işın<br>izleyici</h1>
+    <p class="canli">Az önce gözünüzden 150.000 ışın çıktı ve her biri çarptığı yere rengini bıraktı. Bu sarnıç öyle göründü.</p>
+    <p class="durgun">C diliyle sıfırdan yazılmış bir ışın izleyici ve çizdiği üç sahne. Bu tarayıcıda 3B gezinti açılamadı; yazılar ve görüntüler burada.</p>
+    <p class="ipucu" id="durum" aria-live="polite">Işınlar yolda</p>
+    <img class="yedek" src="img/sarnic-960.webp" width="960" height="540" alt="Gün batımında su içinde kemerli sütunlar, ortada cam küre">
+  </div>
+</section>
+
+<section class="durak" id="goz" data-s="1" style="--boy:270">
+  <div class="yazi">
+    <h2>Işık tersten izlenir</h2>
+    <p>Güneşten çıkan ışınların neredeyse hiçbiri göze ulaşmaz. Program bu yüzden gözden başlar ve her pikselden sahneye ışın yollar.</p>
+    <p class="canli">Sütunların arkası boş, çünkü gözden çıkan hiçbir ışın oraya düşmedi.</p>
+  </div>
+</section>
+
+<section class="durak" id="yol" data-s="2" style="--boy:300">
+  <div class="yazi">
+    <h2>Her çarpma yeni bir yol</h2>
+    <p>Taşa değen ışın rastgele bir yöne saçılır, sudan seker, camdan geçerken kırılır. <span class="canli">Çizgiler, programın bu sahnede izlediği 569 gerçek yol.</span></p>
+    <p class="eylem"><span class="fareli">Tıklayın</span><span class="dokunmatik">Dokunun</span>, ışınınızı atın.</p>
+    <p class="sonuc-isin" id="isin-sonuc" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="durak" id="sekme" data-s="3" style="--boy:330">
+  <div class="yazi">
+    <h2>Gölgeyi seken ışık doldurur</h2>
+    <div class="basamak" id="sekmeler">
+      <p><b>0</b><span>Yalnızca güneşin doğrudan değdiği yerler. Cam küre bile kara, ışığın %40,8'i kayıp.</span></p>
+      <p><b>1</b><span>Gökyüzü ve bir kez seken ışık geldi. Kayıp %6,5.</span></p>
+      <p><b>8</b><span>Taştan taşa seken ışık da burada. Kayıp %0,02.</span></p>
+    </div>
+    <p class="not">Sekme sınırı ve ışık kaybı; programın deneme sahnesinde ölçüldü.</p>
+  </div>
+</section>
+
+<section class="durak" id="cam" data-s="4" style="--boy:260">
+  <div class="yazi">
+    <h2>Camın içinden geçin</h2>
+    <p>Işın cama girerken ve çıkarken kırılır; küre sarnıcı bu yüzden baş aşağı gösterir. Ne kadarının yansıyacağını geliş açısı belirler.</p>
+  </div>
+</section>
+
+<section class="durak" id="kum" data-s="5" style="--boy:330">
+  <div class="yazi">
+    <h2><span class="canli">Şimdi sizin ekran kartınız çiziyor</span><span class="durgun">Tek örnek kum gibi görünür</span></h2>
+    <p class="sayac"><b id="ornek">1</b> <span>örnek, piksel başına</span></p>
+    <p><span class="canli">Programın yöntemi burada canlı çalışıyor.</span> Her ışın rastgele bir yol seçtiği için tek örnek kum gibi görünür. Dört kat örnek, kumu yarıya indirir.</p>
+    <img class="yedek" data-src="img/domino-960.webp" width="960" height="540" alt="Ayna küreyi saran, devrilirken donmuş renkli domino sarmalı">
+  </div>
+</section>
+
+<section class="durak" id="devir" data-s="6" style="--boy:330">
+  <div class="yazi">
+    <h2>Kıpırdarsa kum, durursa görüntü</h2>
+    <p>280 taşın her birinin eğimi, sonrakine değdiği açıdan hesaplanıyor. Sağa sola sürükleyin, güneş dönsün.</p>
+    <p class="eylem"><button type="button" id="devir-dugme">Hepsini devir</button></p>
+  </div>
+</section>
+
+<section class="durak" id="ayna" data-s="7" style="--boy:330">
+  <div class="yazi">
+    <h2>Ayna, başka bir yere açılıyor</h2>
+  </div>
+</section>
+
+<section class="durak" id="kutu" data-s="8" style="--boy:400">
+  <div class="yazi">
+    <h2>931.168 üçgen, birkaç kutu</h2>
+    <p>Üçgenler iç içe kutulara ayrılıyor. Işın bir kutuya değmiyorsa içindeki üçgenlerin hiçbirine bakılmıyor.</p>
+    <p class="sayac"><b id="kutu-sayi">1</b> <span id="kutu-yazi">kutu</span></p>
+    <img class="yedek" data-src="img/kapadokya-960.webp" width="960" height="540" alt="Göl kıyısında peri bacaları ve renkli sıcak hava balonları">
+  </div>
+</section>
+
+<section class="durak" id="ucus" data-s="10" style="--boy:380" data-son="12">
+  <div class="yazi">
+    <h2>Hiç model dosyası yok</h2>
+    <p>Arazi, peri bacaları ve sekiz balon formüllerden çıkıyor. Gölgelerdeki yumuşak ışığı da program bu sahne için tek tek hesapladı.</p>
+  </div>
+</section>
+
+<div class="zemin">
+<section class="band" id="sonuc">
+  <h2>Üç görüntü</h2>
+  <p class="giris">1920x1080, piksel başına 256 örnek. Her biri dört iş parçacığıyla sekiz dakika kadar sürdü.</p>
+  <ul class="galeri">
+    <li><a href="img/sarnic.webp"><img src="img/sarnic-960.webp" srcset="img/sarnic-960.webp 960w, img/sarnic.webp 1920w" sizes="(max-width:800px) 92vw, 1240px" width="1920" height="1080" loading="lazy" alt="Gün batımında su içinde kemerli sütunlar, ortada cam küre. Tam boy görüntüyü aç"></a><p><b>Sarnıç</b> 56 sütun, 579.328 üçgen, 7 dk 11 sn. Su aslında dümdüz; dalga, yansıyan ışınların yönü değiştirilerek veriliyor.</p></li>
+    <li><a href="img/domino.webp"><img src="img/domino-960.webp" width="960" height="540" loading="lazy" alt="Ayna küreyi saran, devrilirken donmuş renkli domino sarmalı. Tam boy görüntüyü aç"></a><p><b>Domino</b> 280 taş, 3.360 üçgen, 8 dk. Taşların üstündeki renk geçişleri komşu taştan seken ışık.</p></li>
+    <li><a href="img/kapadokya.webp"><img src="img/kapadokya-960.webp" width="960" height="540" loading="lazy" alt="Göl kıyısında peri bacaları ve renkli sıcak hava balonları. Tam boy görüntüyü aç"></a><p><b>Kapadokya</b> 14 baca, 8 balon, 931.168 üçgen, 8 dk 4 sn.</p></li>
+  </ul>
+</section>
+
+<section class="band koyu" id="gurultu">
+  <div class="ikili">
+    <div>
+      <h2>1 örnek, 256 örnek</h2>
+      <p>Çizgiyi kaydırın. İki yarı da programın kendi çıktısı; aralarındaki tek fark piksel başına atılan ışın sayısı.</p>
+      <div class="sec" role="group" aria-label="Sahne"><button type="button" aria-pressed="true" data-ad="sarnic">Sarnıç</button><button type="button" aria-pressed="false" data-ad="domino">Domino</button><button type="button" aria-pressed="false" data-ad="kapadokya">Kapadokya</button></div>
+    </div>
+    <figure class="kiyas" id="kiyas">
+      <img src="img/sarnic-256.webp" width="960" height="540" loading="lazy" alt="Sahneden bir kesit, piksel başına 256 örnek">
+      <img src="img/sarnic-1.webp" width="960" height="540" loading="lazy" alt="Aynı kesit, piksel başına 1 örnek">
+      <i></i>
+      <input type="range" id="ayrim" min="0" max="100" step="0.5" value="50" aria-label="1 ve 256 örnekli görüntü arasındaki ayrım çizgisi">
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="olcumler">
+  <h2>Kutu ağacının kazancı</h2>
+  <p class="giris">160x90 görüntü, piksel başına 1 örnek, tek iş parçacığı. Ağaç varken ve yokken çıkan görüntüler arasında tek bir farklı piksel yok.</p>
+  <ol class="cubuklar">
+    <li style="--o:.0057"><span>240 üçgen</span><i></i><b>18 kat</b></li>
+    <li style="--o:.0218"><span>960</span><i></i><b>69 kat</b></li>
+    <li style="--o:.0836"><span>3.840</span><i></i><b>264 kat</b></li>
+    <li style="--o:.298"><span>15.360</span><i></i><b>941 kat</b></li>
+    <li style="--o:1"><span>61.440</span><i></i><b>3.159 kat</b></li>
+  </ol>
+  <dl class="rakamlar">
+    <div><dt>kat hız, dört iş parçacığıyla. Yedi ölçümün ortancası.</dt><dd>3,46</dd></div>
+    <div><dt>otomatik kontrol, 21 test programında. Hepsi geçiyor.</dt><dd>3.390</dd></div>
+    <div><dt>kez rastgele bir anda durduruldu. Kaldığı yerden sürdü ve bayt bayt aynı görüntüyü verdi.</dt><dd>25</dd></div>
+  </dl>
+</section>
+
+<section class="band" id="asamalar">
+  <h2>Boş dosyadan sarnıca</h2>
+  <p class="giris">Her aşama bir öncekinin üstüne kuruldu; son aşama yukarıdaki üç görüntü.</p>
+  <ol class="serit" tabindex="0" aria-label="Aşamalar, yana kaydırılabilir">
+    <li><img src="img/asama-00.webp" width="320" height="180" alt="" loading="lazy"><p>BMP yazıcı: ilk görüntü dosyası</p></li>
+    <li><img src="img/asama-02.webp" width="320" height="180" alt="" loading="lazy"><p>Kamera ve gökyüzü geçişi</p></li>
+    <li><img src="img/asama-03.webp" width="320" height="180" alt="" loading="lazy"><p>Küre kesişimi</p></li>
+    <li><img src="img/asama-04.webp" width="320" height="180" alt="" loading="lazy"><p>Işık, sonsuz düzlem, damalı zemin</p></li>
+    <li><img src="img/asama-05.webp" width="320" height="180" alt="" loading="lazy"><p>Gölge ışını</p></li>
+    <li><img src="img/asama-06.webp" width="320" height="180" alt="" loading="lazy"><p>Kenar yumuşatma ve doğru parlaklık</p></li>
+    <li><img src="img/asama-07.webp" width="320" height="180" alt="" loading="lazy"><p>Yansıma</p></li>
+    <li><img src="img/asama-08.webp" width="320" height="180" alt="" loading="lazy"><p>Cam: kırılma ve tam iç yansıma</p></li>
+    <li><img src="img/asama-09.webp" width="320" height="180" alt="" loading="lazy"><p>Path tracing: seken ışık</p></li>
+    <li><img src="img/asama-10.webp" width="320" height="180" alt="" loading="lazy"><p>Üçgen ve dosyadan okunan model</p></li>
+    <li><img src="img/asama-11.webp" width="320" height="180" alt="" loading="lazy"><p>Kutu ağacı ile 61.440 üçgen</p></li>
+    <li><img src="img/asama-12.webp" width="320" height="180" alt="" loading="lazy"><p>OpenMP: her renk bir iş parçacığı</p></li>
+  </ol>
+</section>
+
+<footer class="band koyu">
+  <p>C17, standart kütüphane ve OpenMP. Başka kütüphane yok.</p>
+  <a href="#giris">Başa dön</a>
+</footer>
+</div>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
